@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="theme-color" content="#1a0a2e"/>
+<title>가챠 뽑기</title>
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Nanum+Gothic:wght@400;700;800&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --bg: #1a0a2e;
+  --accent: #ff6eb4;
+  --accent2: #ffe066;
+  --accent3: #7ef0c8;
+  --glass: rgba(255,255,255,0.07);
+  --glass-border: rgba(255,255,255,0.13);
+  --text: #f0e8ff;
+  --text-muted: rgba(240,232,255,0.5);
+  --radius: 20px;
+  --radius-sm: 12px;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+html { height: -webkit-fill-available; }
+body {
+  font-family: 'Nanum Gothic', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  min-height: -webkit-fill-available;
+  overflow-x: hidden;
+  background-image:
+    radial-gradient(ellipse at 20% 10%, rgba(120,40,200,0.35) 0%, transparent 55%),
+    radial-gradient(ellipse at 80% 80%, rgba(255,110,180,0.18) 0%, transparent 50%),
+    radial-gradient(ellipse at 60% 30%, rgba(100,240,200,0.1) 0%, transparent 40%);
+}
+.stars { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 0; }
+.star { position: absolute; border-radius: 50%; background: white; animation: twinkle var(--d,2s) ease-in-out infinite alternate; }
+@keyframes twinkle { from { opacity: 0.08; } to { opacity: 0.65; } }
+
+.page { position: relative; z-index: 1; max-width: 480px; margin: 0 auto; padding: 0 0 100px; }
+
+header { text-align: center; padding: 44px 20px 20px; }
+.logo {
+  font-family: 'Jua', sans-serif;
+  font-size: 34px;
+  background: linear-gradient(135deg, var(--accent2) 0%, var(--accent) 50%, var(--accent3) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  display: inline-block;
+  filter: drop-shadow(0 0 16px rgba(255,110,180,0.4));
+}
+.subtitle { font-size: 13px; color: var(--text-muted); margin-top: 6px; }
+
+.card {
+  margin: 0 16px 14px;
+  background: var(--glass);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius);
+  padding: 18px;
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+.card-label {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+  color: var(--accent3);
+  text-transform: uppercase;
+  margin-bottom: 12px;
+}
+
+.input-row { display: flex; gap: 8px; align-items: center; }
+.item-input {
+  flex: 1;
+  min-width: 0;
+  height: 50px;
+  padding: 0 14px;
+  background: rgba(255,255,255,0.09);
+  border: 1px solid rgba(255,255,255,0.18);
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  font-family: 'Nanum Gothic', sans-serif;
+  font-size: 16px;
+  outline: none;
+  -webkit-appearance: none;
+  appearance: none;
+  -webkit-text-fill-color: var(--text);
+  opacity: 1;
+}
+.item-input::placeholder { color: var(--text-muted); -webkit-text-fill-color: var(--text-muted); }
+.item-input:focus { border-color: var(--accent); background: rgba(255,110,180,0.1); }
+
+.add-btn {
+  -webkit-appearance: none;
+  appearance: none;
+  flex-shrink: 0;
+  width: 50px;
+  height: 50px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: var(--accent);
+  color: #1a0a2e;
+  font-family: 'Jua', sans-serif;
+  font-size: 26px;
+  line-height: 1;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  filter: drop-shadow(0 0 8px rgba(255,110,180,0.5));
+  -webkit-user-select: none;
+  user-select: none;
+}
+.add-btn:active { opacity: 0.75; transform: scale(0.94); }
+
+.tray { min-height: 52px; display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-start; }
+.tray-empty { font-size: 13px; color: var(--text-muted); width: 100%; text-align: center; padding: 10px 0; }
+.tag {
+  -webkit-appearance: none;
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 8px 13px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 700;
+  font-family: 'Nanum Gothic', sans-serif;
+  border: none;
+  cursor: pointer;
+  animation: popIn 0.22s cubic-bezier(0.34,1.56,0.64,1) both;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.tag:active { opacity: 0.75; }
+.tag .x { font-size: 11px; opacity: 0.6; }
+@keyframes popIn { from { transform: scale(0); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+.machine-wrap { display: flex; flex-direction: column; align-items: center; padding: 4px 0; }
+#machineSvg { width: 100%; max-width: 280px; filter: drop-shadow(0 0 20px rgba(126,240,200,0.12)); }
+
+.spin-btn {
+  -webkit-appearance: none;
+  appearance: none;
+  display: block;
+  width: calc(100% - 32px);
+  margin: 0 16px;
+  padding: 18px;
+  border: none;
+  border-radius: var(--radius);
+  font-family: 'Jua', sans-serif;
+  font-size: 22px;
+  cursor: pointer;
+  background: linear-gradient(135deg, var(--accent) 0%, #ff9de2 100%);
+  color: #1a0a2e;
+  letter-spacing: 1px;
+  filter: drop-shadow(0 4px 18px rgba(255,110,180,0.45));
+  -webkit-user-select: none;
+  user-select: none;
+  position: relative;
+  overflow: hidden;
+}
+.spin-btn::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, rgba(255,255,255,0.2) 0%, transparent 55%);
+  pointer-events: none;
+}
+.spin-btn:active { opacity: 0.82; transform: scale(0.97); }
+.spin-btn:disabled {
+  background: rgba(255,255,255,0.1) !important;
+  color: var(--text-muted) !important;
+  filter: none !important;
+  cursor: default;
+}
+
+.result-area { min-height: 88px; display: flex; align-items: center; justify-content: center; padding: 8px 20px; }
+.result-pill {
+  padding: 15px 30px;
+  border-radius: 999px;
+  font-family: 'Jua', sans-serif;
+  font-size: 22px;
+  text-align: center;
+  max-width: 100%;
+  word-break: break-all;
+  opacity: 0;
+  transform: scale(0.5);
+  transition: opacity 0.4s cubic-bezier(0.34,1.4,0.64,1), transform 0.4s cubic-bezier(0.34,1.4,0.64,1);
+}
+.result-pill.show { opacity: 1; transform: scale(1); }
+
+.cp {
+  position: fixed;
+  pointer-events: none;
+  z-index: 9999;
+  animation: cf var(--dur,1s) ease-in forwards;
+}
+@keyframes cf {
+  0% { transform: translate(0,0) rotate(0deg); opacity: 1; }
+  100% { transform: translate(var(--tx,0),110vh) rotate(600deg); opacity: 0; }
+}
+
+.count-badge {
+  display: inline-flex; align-items: center; justify-content: center;
+  background: var(--accent); color: #1a0a2e;
+  font-size: 11px; font-weight: 800;
+  border-radius: 999px; min-width: 20px; height: 20px;
+  padding: 0 6px; margin-left: 6px; vertical-align: middle;
+}
+</style>
+</head>
+<body>
+<div class="stars" id="stars"></div>
+<div class="page">
+  <header>
+    <div class="logo">✦ 가챠 뽑기 ✦</div>
+    <div class="subtitle">뭘 뽑을지 고민될 땐 가챠에게 맡겨</div>
+  </header>
+
+  <div class="card">
+    <div class="card-label">선택지 추가</div>
+    <div class="input-row">
+      <input type="text" id="itemInput" class="item-input"
+        placeholder="예) 치킨, 피자, 떡볶이…"
+        maxlength="15"
+        autocomplete="off" autocorrect="off"
+        autocapitalize="off" spellcheck="false"/>
+      <button type="button" class="add-btn" id="addBtn">+</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-label">캡슐 통 <span class="count-badge" id="countBadge">0</span></div>
+    <div class="tray" id="tray">
+      <div class="tray-empty">아직 선택지가 없어요 👆</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-label">가챠 기계</div>
+    <div class="machine-wrap">
+      <svg id="machineSvg" viewBox="0 0 300 320" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <clipPath id="gc"><circle cx="150" cy="118" r="80"/></clipPath>
+          <radialGradient id="dg" cx="40%" cy="35%">
+            <stop offset="0%" stop-color="#7ef0c8" stop-opacity="0.15"/>
+            <stop offset="100%" stop-color="#1a0a2e" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+        <rect x="55" y="248" width="190" height="55" rx="14" fill="#2a1445"/>
+        <rect x="72" y="256" width="156" height="40" rx="10" fill="#3a1f5a"/>
+        <rect x="120" y="264" width="60" height="5" rx="2.5" fill="#1a0a2e" opacity="0.55"/>
+        <rect x="80" y="298" width="20" height="18" rx="5" fill="#2a1445"/>
+        <rect x="200" y="298" width="20" height="18" rx="5" fill="#2a1445"/>
+        <rect x="62" y="118" width="176" height="140" rx="18" fill="#2a1445"/>
+        <rect x="68" y="124" width="164" height="128" rx="14" fill="#3a1f5a" opacity="0.45"/>
+        <circle cx="150" cy="118" r="80" fill="#0d0720"/>
+        <circle cx="150" cy="118" r="80" fill="url(#dg)"/>
+        <g id="capsulesGroup" clip-path="url(#gc)"></g>
+        <circle cx="150" cy="118" r="80" fill="none" stroke="#7ef0c8" stroke-width="2.5" opacity="0.5"/>
+        <circle cx="150" cy="118" r="80" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="1"/>
+        <ellipse cx="122" cy="82" rx="24" ry="14" fill="white" opacity="0.06"/>
+        <rect x="116" y="236" width="68" height="22" rx="11" fill="#0d0720"/>
+        <rect x="120" y="240" width="60" height="14" rx="7" fill="#070412"/>
+        <circle cx="242" cy="198" r="23" fill="#3a1f5a"/>
+        <circle cx="242" cy="198" r="16" fill="#2a1445"/>
+        <circle cx="242" cy="198" r="10" fill="#ff6eb4" opacity="0.75" id="knob"/>
+        <circle cx="238" cy="193" r="3.5" fill="white" opacity="0.3"/>
+        <rect id="outputCap" x="118" y="238" width="64" height="18" rx="9" fill="#ffe066" opacity="0"/>
+        <text id="outputTxt" x="150" y="251" text-anchor="middle" font-size="10" font-family="'Nanum Gothic',sans-serif" font-weight="800" fill="#1a0a2e" opacity="0"></text>
+        <text x="150" y="175" text-anchor="middle" font-family="'Jua',sans-serif" font-size="12" fill="rgba(126,240,200,0.45)">GACHA</text>
+      </svg>
+    </div>
+  </div>
+
+  <button type="button" class="spin-btn" id="spinBtn" disabled>🎰 뽑기!</button>
+  <div class="result-area">
+    <div class="result-pill" id="resultPill"></div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var s=document.getElementById('stars');
+  for(var i=0;i<55;i++){
+    var el=document.createElement('div');
+    el.className='star';
+    var sz=(Math.random()*2+0.5).toFixed(1);
+    el.style.cssText='width:'+sz+'px;height:'+sz+'px;left:'+(Math.random()*100).toFixed(1)+'%;top:'+(Math.random()*100).toFixed(1)+'%;--d:'+(Math.random()*3+1.5).toFixed(1)+'s;animation-delay:'+(Math.random()*4).toFixed(1)+'s';
+    s.appendChild(el);
+  }
+})();
+
+var COLORS=[
+  {bg:'#ff6eb4',text:'#1a0a2e'},{bg:'#ffe066',text:'#1a0a2e'},
+  {bg:'#7ef0c8',text:'#1a0a2e'},{bg:'#c4b5fd',text:'#1a0a2e'},
+  {bg:'#fdba74',text:'#1a0a2e'},{bg:'#6ee7f7',text:'#1a0a2e'},
+  {bg:'#f9a8d4',text:'#1a0a2e'},{bg:'#86efac',text:'#1a0a2e'},
+];
+var items=[];
+var spinning=false;
+function col(i){ return COLORS[i%COLORS.length]; }
+
+var inp=document.getElementById('itemInput');
+var addBtn=document.getElementById('addBtn');
+var spinBtn=document.getElementById('spinBtn');
+
+function addItem(){
+  var v=inp.value.trim();
+  if(!v) return;
+  if(items.indexOf(v)>=0){ inp.value=''; return; }
+  items.push(v);
+  inp.value='';
+  inp.blur();
+  render();
+  spinBtn.disabled=false;
+}
+
+// touchend + click 모두 등록 (iOS 대응)
+var addTouched=false;
+addBtn.addEventListener('touchend',function(e){
+  e.preventDefault();
+  addTouched=true;
+  addItem();
+},{passive:false});
+addBtn.addEventListener('click',function(){
+  if(addTouched){ addTouched=false; return; }
+  addItem();
+});
+
+inp.addEventListener('keydown',function(e){
+  if(e.key==='Enter'||e.keyCode===13){
+    e.preventDefault();
+    addItem();
+  }
+});
+
+var spinTouched=false;
+spinBtn.addEventListener('touchend',function(e){
+  e.preventDefault();
+  spinTouched=true;
+  spin();
+},{passive:false});
+spinBtn.addEventListener('click',function(){
+  if(spinTouched){ spinTouched=false; return; }
+  spin();
+});
+
+function removeItem(idx){
+  items.splice(idx,1);
+  render();
+  if(items.length===0){
+    spinBtn.disabled=true;
+    document.getElementById('resultPill').classList.remove('show');
+  }
+}
+
+function render(){
+  var tray=document.getElementById('tray');
+  document.getElementById('countBadge').textContent=items.length;
+  tray.innerHTML='';
+  if(items.length===0){
+    tray.innerHTML='<div class="tray-empty">아직 선택지가 없어요 👆</div>';
+    renderCaps(); return;
+  }
+  items.forEach(function(item,i){
+    var c=col(i);
+    var btn=document.createElement('button');
+    btn.type='button';
+    btn.className='tag';
+    btn.style.background=c.bg;
+    btn.style.color=c.text;
+    btn.innerHTML=item+' <span class="x">✕</span>';
+    var touched=false;
+    (function(idx){
+      btn.addEventListener('touchend',function(e){
+        e.preventDefault(); touched=true; removeItem(idx);
+      },{passive:false});
+      btn.addEventListener('click',function(){
+        if(touched){ touched=false; return; }
+        removeItem(idx);
+      });
+    })(i);
+    tray.appendChild(btn);
+  });
+  renderCaps();
+}
+
+function renderCaps(){
+  var g=document.getElementById('capsulesGroup');
+  g.innerHTML='';
+  if(items.length===0) return;
+  var cx=150,cy=118,count=Math.min(items.length,14);
+  var ns='http://www.w3.org/2000/svg';
+  for(var i=0;i<count;i++){
+    var angle=(i/count)*Math.PI*2-(Math.PI/2);
+    var r=[55,36,20][i%3];
+    var x=cx+Math.cos(angle)*r+((Math.random()-0.5)*12);
+    var y=cy+Math.sin(angle)*r+((Math.random()-0.5)*8)+6;
+    var c=col(i);
+    var cap=document.createElementNS(ns,'ellipse');
+    cap.setAttribute('cx',x.toFixed(1)); cap.setAttribute('cy',y.toFixed(1));
+    cap.setAttribute('rx','12'); cap.setAttribute('ry','8');
+    cap.setAttribute('fill',c.bg); cap.setAttribute('stroke',c.text);
+    cap.setAttribute('stroke-width','1'); cap.setAttribute('opacity','0.9');
+    g.appendChild(cap);
+    var sh=document.createElementNS(ns,'ellipse');
+    sh.setAttribute('cx',(x-2.5).toFixed(1)); sh.setAttribute('cy',(y-2.5).toFixed(1));
+    sh.setAttribute('rx','3.5'); sh.setAttribute('ry','2');
+    sh.setAttribute('fill','white'); sh.setAttribute('opacity','0.28');
+    g.appendChild(sh);
+  }
+}
+
+function spin(){
+  if(spinning||items.length===0) return;
+  spinning=true;
+  spinBtn.disabled=true;
+  document.getElementById('resultPill').classList.remove('show');
+  document.getElementById('outputCap').setAttribute('opacity','0');
+  document.getElementById('outputTxt').setAttribute('opacity','0');
+  var g=document.getElementById('capsulesGroup');
+  var frame=0,total=48,deg=0;
+  function anim(){
+    frame++;
+    var spd=frame<20?(1+frame*0.3):frame<36?7:Math.max(0.5,7-(frame-36)*0.45);
+    deg+=spd*2.8;
+    g.setAttribute('transform','rotate('+deg.toFixed(1)+',150,118)');
+    if(frame<total) requestAnimationFrame(anim);
+    else done();
+  }
+  requestAnimationFrame(anim);
+}
+
+function done(){
+  document.getElementById('capsulesGroup').removeAttribute('transform');
+  var idx=Math.floor(Math.random()*items.length);
+  var winner=items[idx];
+  var c=col(idx);
+  var oc=document.getElementById('outputCap');
+  var ot=document.getElementById('outputTxt');
+  oc.setAttribute('fill',c.bg); oc.setAttribute('opacity','1');
+  ot.textContent=winner.length>7?winner.slice(0,7)+'…':winner;
+  ot.setAttribute('opacity','1');
+  setTimeout(function(){
+    oc.setAttribute('opacity','0'); ot.setAttribute('opacity','0');
+    var rp=document.getElementById('resultPill');
+    rp.textContent='🎉 '+winner+'!';
+    rp.style.background=c.bg; rp.style.color=c.text;
+    rp.classList.add('show');
+    confetti(c.bg);
+    spinning=false;
+    spinBtn.disabled=false;
+  },750);
+}
+
+function confetti(color){
+  var colors=[color,'#ffe066','#7ef0c8','#ff6eb4','#c4b5fd'];
+  for(var i=0;i<30;i++){
+    var el=document.createElement('div');
+    el.className='cp';
+    var c=colors[Math.floor(Math.random()*colors.length)];
+    var sx=(Math.random()*window.innerWidth).toFixed(0);
+    var tx=((Math.random()-0.5)*180).toFixed(0);
+    var dur=(Math.random()*0.8+0.8).toFixed(2);
+    var w=(Math.random()*7+4).toFixed(0);
+    var h=(Math.random()*7+4).toFixed(0);
+    el.style.cssText='left:'+sx+'px;top:-12px;background:'+c+';--tx:'+tx+'px;--dur:'+dur+'s;width:'+w+'px;height:'+h+'px;border-radius:'+(Math.random()>0.5?'50%':'2px');
+    document.body.appendChild(el);
+    setTimeout((function(e){ return function(){ e.remove(); }; })(el),(parseFloat(dur)+0.3)*1000);
+  }
+}
+</script>
+</body>
+</html>
